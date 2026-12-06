@@ -600,7 +600,7 @@
       <div class="settings-group"><h3>1 · Add your OpenAI API key</h3>
         <p>That's the only setup. Create a key at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a>, paste it below and press Save. It's stored encrypted on this computer and only ever sent to OpenAI.</p>
         <div class="card welcome-card">${keyField}</div></div>
-      <div class="settings-group"><h3>2 · Say “Hey ${esc(BN)}”</h3><p>Or press ${MAC ? "⌃⌥Space" : "Ctrl + Alt + Space"}. Everything below is optional.</p></div>`}
+      <div class="settings-group"><h3>2 · Start a chat</h3><p>Press ${MAC ? "⌃⌥Space" : "Ctrl + Alt + Space"}. You can enable “Hey ${esc(BN)}” in Wake word settings. Everything below is optional.</p></div>`}
 
       <div class="settings-group"><h3>Character</h3><p>Pick your buddy and paint it. Saved instantly, and the one on your desktop changes right away.</p>
         <div id="studio"></div></div>
@@ -623,7 +623,7 @@ ${s.hasKey ? keyField : ""}          <div class="field"><label>Buddy's name<smal
           <div class="field"><label>${MAC ? "Start at login" : "Start with Windows"}</label>${seg("startWithWindows", [[true, "On"], [false, "Off"]], s.startWithWindows)}</div>
         </div></div>
 
-      <div class="settings-group"><h3>Wake word</h3><p>Works out of the box. Optional: a free Picovoice key makes it fully offline. Running now: <span class="${s.wakeRunning === "off" ? "err" : "ok"}">${running}</span></p>
+      <div class="settings-group"><h3>Wake word</h3><p>Off by default to avoid background API charges. Use the talk hotkey, or enable offline Picovoice. OpenAI cloud wake uses paid transcription. Running now: <span class="${s.wakeRunning === "off" ? "err" : "ok"}">${running}</span></p>
         <div class="card">
           <div class="field"><label>Mode<small>Auto uses Picovoice when it's set up, otherwise OpenAI</small></label>${seg("wakeWord", [["auto", "Auto"], ["picovoice", "Picovoice"], ["openai", "OpenAI"], ["off", "Off"]], s.wakeWord)}</div>
           <div class="field"><label>Picovoice AccessKey<small>${s.hasPvKey ? "Saved ✓" : "Free at console.picovoice.ai"}</small></label>
@@ -676,7 +676,7 @@ ${s.hasKey ? keyField : ""}          <div class="field"><label>Buddy's name<smal
       $("#save-key").textContent = "Checking…";
       await window.ttm.setKey(k);
       const r = await window.ttm.testKey();
-      toast(r.ok ? `You're all set. Say “Hey ${BN}” ✓` : `Saved, but OpenAI said: ${r.error}`);
+      toast(r.ok ? `You're all set. Press your talk hotkey to chat ✓` : `Saved, but OpenAI said: ${r.error}`);
       render();
     };
     $("#test-key").onclick = async (e) => { e.target.textContent = "Testing…"; const r = await window.ttm.testKey(); e.target.textContent = "Test"; toast(r.ok ? "Key works ✓" : r.error); };

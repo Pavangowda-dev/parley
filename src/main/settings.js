@@ -7,11 +7,11 @@ const { app, safeStorage, nativeTheme } = require("electron");
 const DEFAULTS = {
   name: "",
   nativeLanguage: "",
-  // Models (newest that work well; all changeable in Settings)
-  realtimeModel: "gpt-realtime-2.1",
+  // Lower-cost models; model values are enforced below for existing installations too.
+  realtimeModel: "gpt-realtime-2.1-mini",
   transcribeModel: "gpt-transcribe",
-  correctionModel: "gpt-5.4-mini",
-  memoryModel: "gpt-5.5",
+  correctionModel: "gpt-6-luna",
+  memoryModel: "gpt-6-luna",
   voice: "marin",
   voiceSpeed: 1.0,
   buddyName: "Aira",
@@ -19,7 +19,7 @@ const DEFAULTS = {
   characterColors: null,       // { body, accent, feature: "auto" | "#hex" } — null = the character's own colours
   timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",   // the computer's time zone (saved on first run)
   // Wake word: "auto" = Picovoice if configured, else OpenAI; "picovoice" | "openai" | "off"
-  wakeWord: "auto",
+  wakeWord: "off",
   wakeSensitivity: 0.6,
   picovoicePpn: "",            // path to your "Hey Kakashi" .ppn file (copied into app data)
   englishCoach: false,         // optional English coaching (corrections, practice, English stats)
@@ -28,11 +28,11 @@ const DEFAULTS = {
   correctionLevel: "normal",   // "light" | "normal" | "strict"
   hotkey: "ctrl+alt+space",    // "ctrl+alt+space" | "ctrl+shift+space" | "ctrl+alt+k" (no keyboard/mouse hooks)
   replySpeed: "balanced",      // "quick" | "balanced" | "patient" (how long it waits when you pause)
-  autoSleepSec: 75,            // end the conversation after this much silence
+  autoSleepSec: 45,            // end the conversation after this much silence
   dailyGoalMin: 10,            // speaking-minutes goal shown on the dashboard
   autoHideMin: 3,              // hide Kakashi after this many quiet minutes (0 = always visible)
   nudges: false,               // optional check-in bubbles (never start a conversation by themselves)
-  settingsVersion: 5,
+  settingsVersion: 6,
   nudgeEveryMin: 120,
   activeHours: [8, 23],
   startWithWindows: true,
@@ -97,6 +97,15 @@ function load() {
   }
   if (!unreadable && (data.settingsVersion || 0) < 5) {
     cache.settingsVersion = 5;           // persist the migrations above
+    try { fs.writeFileSync(file(), JSON.stringify(cache, null, 2)); } catch {}
+  }
+  if (!unreadable && (data.settingsVersion || 0) < 6) {
+    // Auto used paid cloud transcription whenever Picovoice was unavailable.
+    // Preserve configured offline wake, but disable the implicit cloud listener.
+    if (cache.wakeWord === "auto") {
+      cache.wakeWord = cache.picovoicePpn && (cache.encPvKey || readEnv("PICOVOICE_ACCESS_KEY")) ? "picovoice" : "off";
+    }
+    cache.settingsVersion = 6;
     try { fs.writeFileSync(file(), JSON.stringify(cache, null, 2)); } catch {}
   }
   // Models are part of the app, not a user setting: always use the built-in defaults.

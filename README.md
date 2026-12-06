@@ -133,8 +133,8 @@ Everything runs **on your computer**. The app talks directly to OpenAI with your
 
 Step by step, one conversation looks like this:
 
-1. **Waiting.** While it's idle, a light listener checks short bursts of speech for its name. Long talking (videos, calls) is ignored.
-2. **Waking up.** When it hears *"Hey Aira"* it pops up with a little hop and opens a live voice connection to OpenAI. Before the first word, it gets a compact summary of your memory: the local time, what you did today, how you slept, your projects, your reminders and your usual mistakes.
+1. **Waiting.** By default, wake listening is off to avoid background API charges. Use the talk hotkey, or enable the optional wake word in Settings.
+2. **Waking up.** The hotkey or enabled wake word opens a live voice connection to OpenAI. Before the first word, it gets a compact summary of your memory: the local time, what you did today, how you slept, your projects, your reminders and your usual mistakes.
 3. **Talking.** You speak naturally and it hears your real voice and answers by voice. Claps, coughs and taps are filtered out, and real interruptions stop it mid-sentence. Under the hood it can use three tools: **set a reminder**, **forget something** and **end the conversation**.
 4. **Correcting (English coaching on).** Each thing you say is also turned into text and checked for grammar. If there's a mistake, a bubble shows the fix.
 5. **Remembering.** When the chat ends, a separate model reads it and updates its memory: new events, projects, follow-ups and mistake patterns.
@@ -322,11 +322,11 @@ Right-click the buddy → **Dashboard**, or click the tray icon (Windows) / menu
 
 ## Optional: offline wake word
 
-The wake word works out of the box. By default, short bursts of speech (under about 4 seconds) are sent to OpenAI to check whether you said its name. To make it fully **offline and free**:
+The wake word is off by default. Existing Auto users without configured Picovoice are switched to off; configured offline wake remains on. Press the talk hotkey to chat. To enable an **offline** wake word without background OpenAI charges:
 
 1. Create a free account at [console.picovoice.ai](https://console.picovoice.ai) and copy your **AccessKey**.
 2. In **Porcupine**, create a wake word with your buddy's name (e.g. *"Hey Aira"*), choose **English** and your system (**Windows** or **macOS**), then download and unzip it. You get a `.ppn` file.
-3. In **Settings → Wake word**, paste the AccessKey, press **Save**, then **Choose .ppn file…**. "Running now" switches to **Picovoice · offline**.
+3. In **Settings → Wake word**, paste the AccessKey, press **Save**, then **Choose .ppn file…** and select **Picovoice**. "Running now" switches to **Picovoice · offline**.
 
 ---
 
@@ -354,14 +354,17 @@ The app is free. You pay OpenAI only for what you use, with your own key:
 
 | Part | Rough cost |
 |---|---|
-| Live voice conversation | the main cost: a few cents per minute of talking |
-| Grammar check, memory update, cloud wake word | fractions of a cent |
+| Live voice conversation | the main cost; billed for audio and text tokens actually used |
+| Grammar check and memory update | billed for text tokens actually used |
+| Cloud wake word, if enabled | billed for transcribed audio even when no chat starts |
 | Offline wake word (Picovoice) | free |
 
 Tips to keep it low:
-- **End chats when you're done.** It hangs up after a silence (Settings → *End chat after silence*), so you never pay while you're away.
-- **Use the offline wake word.** It removes the wake-word cost.
-- **Set a limit.** You can set a monthly spending limit on the OpenAI billing page.
+- **End chats when you're done.** It hangs up after 45 seconds of silence by default (Settings → *End chat after silence*).
+- **Keep the wake word off or use Picovoice.** OpenAI cloud wake sends paid audio clips while it listens.
+- **Set a real spending limit.** In OpenAI's API project **Limits**, set a monthly budget and turn on **Enforce a hard limit**; an alert alone does not stop requests. If available, you can also set a monthly hard limit on this API key. [OpenAI's spend-limit guide](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform) explains both options. Enforcement can lag slightly.
+
+At OpenAI's December 2026 published rates, for the **same 1 million uncached audio input tokens plus 1 million audio output tokens**, live voice changes from **$96** (`gpt-realtime-2.1`) to **$30** (`gpt-realtime-2.1-mini`), about **69% less**. Actual bills also include text tokens, transcription, and any enabled cloud wake checks, and vary with usage and caching. This app does not enforce a dollar cap.
 
 ---
 
@@ -421,10 +424,10 @@ scripts/                        start script + shortcut / Parley.app creator (Wi
 ```
 
 **Models used** (built in, not user-editable):
-- live voice: `gpt-realtime-2.1` (voice `marin`)
+- live voice: `gpt-realtime-2.1-mini` (voice `marin`)
 - speech-to-text: `gpt-transcribe`
-- grammar check: `gpt-5.4-mini`
-- memory: `gpt-5.5`
+- grammar check: `gpt-6-luna`
+- memory: `gpt-6-luna`
 
 They're defined in `src/main/settings.js`.
 

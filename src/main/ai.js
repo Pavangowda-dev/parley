@@ -302,7 +302,7 @@ Use empty arrays/strings when nothing applies.`,
     ],
     "memory_update",
     MEMORY_SCHEMA,
-    "low"
+    "none"
   );
 }
 
@@ -320,7 +320,7 @@ async function planForget(what) {
     ],
     "forget",
     obj({ ids: SA, summary: S }),
-    "low"
+    "none"
   );
   const valid = new Set(items.map((i) => i.id));
   return { ids: r.ids.filter((id) => valid.has(id)), summary: r.summary };

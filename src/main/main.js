@@ -131,7 +131,7 @@ function createMascot() {
     if (!settings.getApiKey()) {
       setTimeout(() => send("bubble", { kind: "info", text: `Hi, I'm ${BN()}! I need an OpenAI API key to talk. Right-click me → Settings and paste it (one time only).` }), 2000);
     } else if (!settings.load().welcomed) {
-      setTimeout(() => send("bubble", { kind: "info", text: `Hi, I'm ${BN()}! Say “Hey ${BN()}” or press ${hotkeyLabel()} whenever you want to talk.` }), 2000);
+      setTimeout(() => send("bubble", { kind: "info", text: `Hi, I'm ${BN()}! Press ${hotkeyLabel()} whenever you want to talk. You can enable my wake word in Settings.` }), 2000);
       settings.save({ welcomed: true });
     }
   });
@@ -228,13 +228,13 @@ function autoHideTick() {
 function buildTray() {
   const trayImg = nativeImage.createFromPath(path.join(ASSETS, "tray.png"));
   tray = new Tray(IS_MAC ? trayImg.resize({ width: 18, height: 18 }) : trayImg);
-  tray.setToolTip(`${BN()} — press ${hotkeyLabel()} or say “Hey ${BN()}”`);
+  tray.setToolTip(`${BN()} — press ${hotkeyLabel()} to talk`);
   tray.on("click", () => (shown ? openPanel("dashboard") : showMascot("tray")));
   refreshTrayMenu();
 }
 function contextMenuTemplate() {
   return [
-    { label: talking ? "Stop talking" : `Start talking  (${hotkeyLabel()} / “Hey ${BN()}”)`, click: () => toggleTalk() },
+    { label: talking ? "Stop talking" : `Start talking  (${hotkeyLabel()})`, click: () => toggleTalk() },
     { type: "separator" },
     {
       label: `Listen for “Hey ${BN()}”`, type: "checkbox", checked: settings.load().wakeWord !== "off",
@@ -364,7 +364,7 @@ function nudgeText() {
   const projects = m.projects.filter((p) => p.status === "active" || p.status === "blocked");
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
-  if (!chattedToday && h < 12) return `Good morning! ☀️ Say “Hey ${BN()}” and tell me your plan for today.`;
+  if (!chattedToday && h < 12) return `Good morning! ☀️ Press ${hotkeyLabel()} and tell me your plan for today.`;
   if (h >= 13.5 && h < 16 && !ate("lunch")) return "It's past lunch time… did you eat? 🍛";
   if (h >= 12.5 && h < 15 && Math.random() < 0.6) return pick(["Lunch time! 🍛 What are you eating?", "Did you eat lunch yet? Tell me what you had!"]);
   if (h >= 20 && h < 22 && Math.random() < 0.5) return pick(["What's for dinner tonight? 🍽️", "How was your day? Come tell me!"]);
@@ -563,7 +563,7 @@ ipcMain.handle("settings:save", async (_e, patch) => {
   if (patch.hotkey && patch.hotkey !== before.hotkey) applyHotkey();
   if ("startWithWindows" in patch) applyStartup();
   if ("wakeWord" in patch || "wakeSensitivity" in patch) await applyWake();
-  if ("buddyName" in patch) { log(`buddy renamed to ${BN()}`); refreshTrayMenu(); tray?.setToolTip(`${BN()} — press ${hotkeyLabel()} or say “Hey ${BN()}”`); panelWin?.setTitle(BN()); }
+  if ("buddyName" in patch) { log(`buddy renamed to ${BN()}`); refreshTrayMenu(); tray?.setToolTip(`${BN()} — press ${hotkeyLabel()} to talk`); panelWin?.setTitle(BN()); }
   send("settings:changed", uiInfo());
   return { ...settings.publicSettings(), wakeRunning: wakeMode };
 });
